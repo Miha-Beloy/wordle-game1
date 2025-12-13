@@ -1,9 +1,15 @@
-package main.java.com.wordle.game;
+package com.wordle.game;
 
-// WordleGame.java
-
-import main.java.com.wordle.dictionary.WordleDictionary;
-import java.util.*;
+import com.wordle.dictionary.WordleDictionary;
+import com.wordle.dictionary.WordleDictionaryLoader;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.Scanner;
+import java.util.Set;
 
 public class WordleGame {
     private final WordleDictionary dictionary;
@@ -22,10 +28,71 @@ public class WordleGame {
         this.secretWord = selectRandomWord();
     }
 
+    public static void main(String[] args) {
+        try (PrintWriter log = new PrintWriter(new FileWriter("wordle.log", StandardCharsets.UTF_8))) {
+            log.println("Starting Wordle game");
+
+            WordleDictionaryLoader loader = new WordleDictionaryLoader();
+            WordleDictionary dictionary = loader.loadDictionary("russian_nouns.txt");
+
+            WordleGame game = new WordleGame(dictionary);
+            Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8.name());
+
+            System.out.println("Добро пожаловать в Wordle!");
+            System.out.println("Угадайте слово из 5 букв. У вас 6 попыток.");
+            System.out.println("Введите слово или нажмите Enter для подсказки");
+
+            while (!game.isGameOver()) {
+                System.out.print("> ");
+                String input = scanner.nextLine().trim();
+
+                if (input.isEmpty()) {
+                    String hint = game.getHint();
+                    System.out.println("Подсказка: " + hint);
+                    log.println("Пользователь запросил подсказку: " + hint);
+                    continue;
+                }
+
+                if (input.length() != 5) {
+                    System.out.println("Слово должно состоять из 5 букв!");
+                    continue;
+                }
+
+                try {
+                    GameResult result = game.makeGuess(input);
+                    System.out.println(result.hint);
+                    log.println("Пользователь ввел: " + input + ", результат: " + result.hint);
+
+                    if (result.isWin) {
+                        System.out.println("Поздравляем! Вы угадали слово!");
+                        break;
+                    }
+
+                    if (result.isGameOver) {
+                        System.out.println("Игра окончена. Загаданное слово: " + game.getSecretWord());
+                        break;
+                    }
+
+                    System.out.println("Осталось попыток: " + result.attemptsLeft);
+
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Ошибка: " + e.getMessage());
+                    log.println("Ошибка: " + e.getMessage());
+                }
+            }
+
+            log.println("Игра завершена. Загаданное слово: " + game.getSecretWord());
+
+        } catch (Exception e) {
+            System.err.println("Критическая ошибка: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     private String selectRandomWord() {
         Set<String> words = dictionary.getWords();
         if (words.isEmpty()) {
-            throw new IllegalStateException("Словарь пуст");
+            throw new IllegalStateException("Dictionary is empty");
         }
         List<String> wordList = new ArrayList<>(words);
         Random random = new Random();
@@ -48,32 +115,40 @@ public class WordleGame {
 
     public GameResult makeGuess(String guess) {
         if (gameOver) {
-            throw new IllegalStateException("Игра уже завершена");
+            throw new IllegalStateException("Game is already over");
         }
 
-        if (guess.length() != 5) {
-            throw new IllegalArgumentException("Слово должно состоять из 5 букв");
+        String cleanGuess = normalizeInput(guess);
+
+        if (cleanGuess.length() != 5) {
+            throw new IllegalArgumentException("Word must be 5 letters long");
         }
 
-        if (!dictionary.contains(guess)) {
-            throw new IllegalArgumentException("Слово отсутствует в словаре");
+        if (!dictionary.contains(cleanGuess)) {
+            throw new IllegalArgumentException("Word is not in dictionary");
         }
 
-        guesses.add(guess);
+        guesses.add(cleanGuess);
         attemptsLeft--;
 
-        if (guess.equalsIgnoreCase(secretWord)) {
+        if (cleanGuess.equals(secretWord)) {
             win = true;
             gameOver = true;
-            return new GameResult(generateHint(guess), attemptsLeft, true, true);
+            return new GameResult(generateHint(cleanGuess), attemptsLeft, true, true);
         }
 
         if (attemptsLeft <= 0) {
             gameOver = true;
-            return new GameResult(generateHint(guess), 0, false, true);
+            return new GameResult(generateHint(cleanGuess), 0, false, true);
         }
 
-        return new GameResult(generateHint(guess), attemptsLeft, false, false);
+        return new GameResult(generateHint(cleanGuess), attemptsLeft, false, false);
+    }
+
+    private String normalizeInput(String input) {
+        String normalized = input.trim().toLowerCase();
+        normalized = normalized.replace('ё', 'е');
+        return normalized;
     }
 
     private String generateHint(String guess) {
@@ -83,11 +158,11 @@ public class WordleGame {
             char secretChar = secretWord.charAt(i);
 
             if (guessChar == secretChar) {
-                hint.append("[").append(guessChar).append("]");
+                hint.append("+");
             } else if (secretWord.contains(String.valueOf(guessChar))) {
-                hint.append("(").append(guessChar).append(")");
+                hint.append("^");
             } else {
-                hint.append(" ").append(guessChar).append(" ");
+                hint.append("-");
             }
         }
         return hint.toString();

@@ -1,0 +1,6 @@
+src/main/java/com/wordle/dictionary/WordleDictionary.java
+src/main/java/com/wordle/dictionary/WordleDictionaryLoader.java
+src/main/java/com/wordle/game/WordleGame.java
+src/main/java/com/wordle/Wordle.java
+src/Main.java
+src/test/java/com/wordle/game/WordleGameTest.java
