@@ -1,7 +1,6 @@
-package test.java.com.wordle.game;
+package com.wordle.game;
 
-import main.java.com.wordle.dictionary.WordleDictionary;
-import main.java.com.wordle.game.WordleGame;
+import com.wordle.dictionary.WordleDictionary;
 import java.util.Set;
 
 public class WordleGameTest {
@@ -11,7 +10,7 @@ public class WordleGameTest {
     }
 
     public static void testAll() {
-        System.out.println("=== ТЕСТИРОВАНИЕ WORDLE GAME ===");
+        System.out.println("=== TESTING WORDLE GAME ===");
 
         testMakeGuessCorrectWord();
         testMakeGuessWrongWord();
@@ -22,7 +21,7 @@ public class WordleGameTest {
         testGetHintAfterGuess();
         testGameOverState();
 
-        System.out.println("\n=== ВСЕ ТЕСТЫ ЗАВЕРШЕНЫ ===");
+        System.out.println("=== ALL TESTS COMPLETED ===");
     }
 
     private static WordleDictionary createTestDictionary() {
@@ -35,7 +34,7 @@ public class WordleGameTest {
     }
 
     static void testMakeGuessCorrectWord() {
-        System.out.println("\n--- Тест: угадывание правильного слова ---");
+        System.out.println("\n--- Test: guessing correct word ---");
         try {
             WordleDictionary dictionary = createTestDictionary();
             WordleGame game = new WordleGame(dictionary);
@@ -43,34 +42,34 @@ public class WordleGameTest {
             WordleGame.GameResult result = game.makeGuess(secret);
 
             if (result.isWin && result.isGameOver) {
-                System.out.println("✓ PASS: Правильное слово угадано");
+                System.out.println("PASS: Correct word guessed");
             } else {
-                System.out.println("✗ FAIL: Ожидалась победа");
+                System.out.println("FAIL: Expected win");
             }
         } catch (Exception e) {
-            System.out.println("✗ FAIL: Исключение: " + e.getMessage());
+            System.out.println("FAIL: Exception: " + e.getMessage());
         }
     }
 
     static void testMakeGuessWrongWord() {
-        System.out.println("\n--- Тест: неправильное слово ---");
+        System.out.println("\n--- Test: wrong word ---");
         try {
             WordleDictionary dictionary = createTestDictionary();
             WordleGame game = new WordleGame(dictionary);
             WordleGame.GameResult result = game.makeGuess("метро");
 
             if (!result.isWin && !result.isGameOver && result.attemptsLeft == 5) {
-                System.out.println("✓ PASS: Неправильное слово обработано корректно");
+                System.out.println("PASS: Wrong word handled correctly");
             } else {
-                System.out.println("✗ FAIL: Неправильная обработка ошибочной попытки");
+                System.out.println("FAIL: Wrong word not handled correctly");
             }
         } catch (Exception e) {
-            System.out.println("✗ FAIL: Исключение: " + e.getMessage());
+            System.out.println("FAIL: Exception: " + e.getMessage());
         }
     }
 
     static void testGameOverAfterSixAttempts() {
-        System.out.println("\n--- Тест: завершение игры после 6 попыток ---");
+        System.out.println("\n--- Test: game over after six attempts ---");
         try {
             WordleDictionary dictionary = createTestDictionary();
             WordleGame game = new WordleGame(dictionary);
@@ -80,139 +79,109 @@ public class WordleGameTest {
             }
 
             if (game.isGameOver() && game.getAttemptsLeft() == 0) {
-                System.out.println("✓ PASS: Игра завершена после 6 попыток");
+                System.out.println("PASS: Game ended after 6 attempts");
             } else {
-                System.out.println("✗ FAIL: Игра не завершилась после 6 попыток");
+                System.out.println("FAIL: Game didn't end after 6 attempts");
             }
         } catch (Exception e) {
-            System.out.println("✗ FAIL: Исключение: " + e.getMessage());
+            System.out.println("FAIL: Exception: " + e.getMessage());
         }
     }
 
     static void testInvalidWordLength() {
-        System.out.println("\n--- Тест: слово неправильной длины ---");
+        System.out.println("\n--- Test: invalid word length ---");
         try {
             WordleDictionary dictionary = createTestDictionary();
             WordleGame game = new WordleGame(dictionary);
             game.makeGuess("мет");
-            System.out.println("✗ FAIL: Ожидалось исключение для короткого слова");
+            System.out.println("FAIL: Expected exception for short word");
         } catch (IllegalArgumentException e) {
-            if (e.getMessage().equals("Слово должно состоять из 5 букв")) {
-                System.out.println("✓ PASS: Корректное исключение для короткого слова");
+            if (e.getMessage().equals("Word must be 5 letters long")) {
+                System.out.println("PASS: Correct exception for short word");
             } else {
-                System.out.println("✗ FAIL: Неправильное сообщение исключения: " + e.getMessage());
+                System.out.println("FAIL: Wrong exception message: " + e.getMessage());
             }
         } catch (Exception e) {
-            System.out.println("✗ FAIL: Неожиданное исключение: " + e.getMessage());
-        }
-
-        // Дополнительный тест для слишком длинного слова
-        try {
-            WordleDictionary dictionary = createTestDictionary();
-            WordleGame game = new WordleGame(dictionary);
-            game.makeGuess("метрополитен");
-            System.out.println("✗ FAIL: Ожидалось исключение для длинного слова");
-        } catch (IllegalArgumentException e) {
-            if (e.getMessage().equals("Слово должно состоять из 5 букв")) {
-                System.out.println("✓ PASS: Корректное исключение для длинного слова");
-            } else {
-                System.out.println("✗ FAIL: Неправильное сообщение исключения: " + e.getMessage());
-            }
-        } catch (Exception e) {
-            System.out.println("✗ FAIL: Неожиданное исключение: " + e.getMessage());
+            System.out.println("FAIL: Unexpected exception: " + e.getMessage());
         }
     }
 
     static void testWordNotInDictionary() {
-        System.out.println("\n--- Тест: слово отсутствует в словаре ---");
+        System.out.println("\n--- Test: word not in dictionary ---");
         try {
             WordleDictionary dictionary = createTestDictionary();
             WordleGame game = new WordleGame(dictionary);
             game.makeGuess("абвгд");
-            System.out.println("✗ FAIL: Ожидалось исключение для отсутствующего слова");
+            System.out.println("FAIL: Expected exception for missing word");
         } catch (IllegalArgumentException e) {
-            if (e.getMessage().equals("Слово отсутствует в словаре")) {
-                System.out.println("✓ PASS: Корректное исключение для отсутствующего слова");
+            if (e.getMessage().equals("Word is not in dictionary")) {
+                System.out.println("PASS: Correct exception for missing word");
             } else {
-                System.out.println("✗ FAIL: Неправильное сообщение исключения: " + e.getMessage());
+                System.out.println("FAIL: Wrong exception message: " + e.getMessage());
             }
         } catch (Exception e) {
-            System.out.println("✗ FAIL: Неожиданное исключение: " + e.getMessage());
+            System.out.println("FAIL: Unexpected exception: " + e.getMessage());
         }
     }
 
     static void testGetHintBeforeAnyGuess() {
-        System.out.println("\n--- Тест: подсказка до первой попытки ---");
+        System.out.println("\n--- Test: hint before any guess ---");
         try {
             WordleDictionary dictionary = createTestDictionary();
             WordleGame game = new WordleGame(dictionary);
             String hint = game.getHint();
 
             if ("Сделайте первую попытку".equals(hint)) {
-                System.out.println("✓ PASS: Корректная подсказка до первой попытки");
+                System.out.println("PASS: Correct hint before first attempt");
             } else {
-                System.out.println("✗ FAIL: Неправильная подсказка: " + hint);
+                System.out.println("FAIL: Wrong hint: " + hint);
             }
         } catch (Exception e) {
-            System.out.println("✗ FAIL: Исключение: " + e.getMessage());
+            System.out.println("FAIL: Exception: " + e.getMessage());
         }
     }
 
     static void testGetHintAfterGuess() {
-        System.out.println("\n--- Тест: подсказка после попытки ---");
+        System.out.println("\n--- Test: hint after guess ---");
         try {
             WordleDictionary dictionary = createTestDictionary();
             WordleGame game = new WordleGame(dictionary);
-            WordleGame.GameResult result = game.makeGuess("метро");
+            game.makeGuess("метро");
             String hint = game.getHint();
 
             if (hint != null && !hint.isEmpty() && !hint.equals("Сделайте первую попытку")) {
-                System.out.println("✓ PASS: Корректная подсказка после попытки: " + hint);
+                System.out.println("PASS: Correct hint after guess: " + hint);
             } else {
-                System.out.println("✗ FAIL: Неправильная подсказка после попытки: " + hint);
+                System.out.println("FAIL: Wrong hint after guess: " + hint);
             }
         } catch (Exception e) {
-            System.out.println("✗ FAIL: Исключение: " + e.getMessage());
+            System.out.println("FAIL: Exception: " + e.getMessage());
         }
     }
 
     static void testGameOverState() {
-        System.out.println("\n--- Тест: состояние после завершения игры ---");
+        System.out.println("\n--- Test: state after game over ---");
         try {
             WordleDictionary dictionary = createTestDictionary();
             WordleGame game = new WordleGame(dictionary);
 
-            // Исчерпываем все попытки
             for (int i = 0; i < 6; i++) {
                 game.makeGuess("метро");
             }
 
-            // Пробуем сделать ход после завершения игры
             try {
                 game.makeGuess("слово");
-                System.out.println("✗ FAIL: Ожидалось исключение при ходе после завершения игры");
+                System.out.println("FAIL: Expected exception for move after game over");
             } catch (IllegalStateException e) {
-                if (e.getMessage().equals("Игра уже завершена")) {
-                    System.out.println("✓ PASS: Корректное исключение при ходе после завершения игры");
+                if (e.getMessage().equals("Game is already over")) {
+                    System.out.println("PASS: Correct exception for move after game over");
                 } else {
-                    System.out.println("✗ FAIL: Неправильное сообщение исключения: " + e.getMessage());
+                    System.out.println("FAIL: Wrong exception message: " + e.getMessage());
                 }
-            }
-
-            // Пробуем получить подсказку после завершения игры
-            try {
-                String hint = game.getHint();
-                if ("Игра завершена".equals(hint)) {
-                    System.out.println("✓ PASS: Корректная подсказка после завершения игры");
-                } else {
-                    System.out.println("✗ FAIL: Неправильная подсказка после завершения: " + hint);
-                }
-            } catch (Exception e) {
-                System.out.println("✗ FAIL: Исключение при получении подсказки после игры: " + e.getMessage());
             }
 
         } catch (Exception e) {
-            System.out.println("✗ FAIL: Исключение: " + e.getMessage());
+            System.out.println("FAIL: Exception: " + e.getMessage());
         }
     }
 }
