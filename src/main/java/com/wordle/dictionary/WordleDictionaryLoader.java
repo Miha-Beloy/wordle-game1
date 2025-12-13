@@ -7,10 +7,10 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 public class WordleDictionaryLoader {
-    
+
     public WordleDictionary loadDictionary(String filename) {
         WordleDictionary dictionary = new WordleDictionary();
-        
+
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(new FileInputStream(filename), StandardCharsets.UTF_8))) {
             String line;
@@ -23,10 +23,10 @@ public class WordleDictionaryLoader {
         } catch (IOException e) {
             System.err.println("Error loading dictionary: " + e.getMessage());
         }
-        
+
         return dictionary;
     }
-    
+
     private String normalizeWord(String word) {
         word = word.toLowerCase();
         word = word.replace('ё', 'е');
